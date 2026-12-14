@@ -1295,7 +1295,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 'colour-blind': 'Colour Blind? Why Being \'Not Racist\' Is Not Enough',
                 'stick-truth': 'Stick With The Truth',
                 'just-here': 'I\'m Just Here: What Am I Doing?',
-                'man-up': 'Man Up: Being A Real Man',
+                'man-up': 'MASKulinity: Being A Real Man',
                 'reconnect': 'Reconnect',
                 'multiple': 'Multiple Programs',
                 'other': 'Other/General Inquiry'

@@ -44,11 +44,11 @@ document.addEventListener('DOMContentLoaded', function() {
             curriculum: 'Global/responsible citizenship, interrelationships, perspective, the local community, Social-Emotional Learning, Healthy relationships, self-awareness and sense of identity.'
         },
         'man-up': {
-            name: 'MAN UP',
+            name: 'MASKulinity',
             tagline: 'Being A "Real Man" In Unreal Times',
             description: 'Boys are getting masculinity lessons from influencers. This session delivers straight conversation about male influence on culture and practical tools for using it for good.',
             focus: 'A no-joke conversation about the reality of the male influence on culture, the opportunity to use that influence for good, and practical tools to do it solo or with a squad.',
-            materials: 'Grade 7-12 students will receive a handout entitled "Man Up - Cheat Sheet" which has age-appropriate words of affirmations for young boys to encourage themselves with as well as a couple of tips from the presentation to implement in their own interpersonal relationships.',
+            materials: 'Grade 7-12 students will receive a handout entitled "MASKulinity - Cheat Sheet" which has age-appropriate words of affirmations for young boys to encourage themselves with as well as a couple of tips from the presentation to implement in their own interpersonal relationships.',
             versions: ['Gr. 6-8', 'Gr. 9-10', 'Gr. 11-12','Teams'],
             duration: '60 min',
             curriculum: 'Global/responsible citizenship, interrelationships, perspective, the local community, Social-Emotional Learning, Healthy relationships, self-awareness and sense of identity.'

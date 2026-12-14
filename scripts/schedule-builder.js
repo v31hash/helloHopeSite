@@ -53,11 +53,11 @@ document.addEventListener('DOMContentLoaded', function() {
         },
         'man-up': {
             id: 'man-up',
-            name: 'MAN UP',
+            name: 'MASKulinity',
             tagline: 'Being A "Real Man" In Unreal Times',
             description: 'Straight conversation about male influence on culture and practical tools for using it for good.',
             focus: 'A no-joke conversation about the reality of the male influence on culture, the opportunity to use that influence for good, and practical tools to do it solo or with a squad.',
-            materials: 'Grade 7-12 students will receive a handout entitled "Man Up - Cheat Sheet" which has age-appropriate words of affirmations for young boys to encourage themselves with as well as a couple of tips from the presentation to implement in their own interpersonal relationships.',
+            materials: 'Grade 7-12 students will receive a handout entitled "MASKulinity - Cheat Sheet" which has age-appropriate words of affirmations for young boys to encourage themselves with as well as a couple of tips from the presentation to implement in their own interpersonal relationships.',
             versions: ['Gr. 6-8', 'Gr. 9-10', 'Gr. 11-12'],
             duration: '60 min',
             curriculum: 'Global/responsible citizenship, interrelationships, perspective, the local community, Social-Emotional Learning, Healthy relationships, self-awareness and sense of identity.',
@@ -907,7 +907,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         <svg viewBox="0 0 24 24" fill="currentColor">
                             <path d="M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"/>
                         </svg>
-                        <p>This is an estimate only. Final quote will be provided upon booking confirmation.</p>
+                        <p>This is an estimate for the province of Ontario only. For quotes outside of Ontario, Canada, contact <a href="mailto:info@hellohope.ca">info@hellohope.ca</a>.</p>
                     </div>
                     <div class="cost-note">
                         <svg viewBox="0 0 24 24" fill="currentColor">
@@ -1063,7 +1063,7 @@ ${index + 1}. ${program.name}
                     costEstimateText += `\n* Additional cost required for: ${costData.customVersions.join(', ')}\n`;
                     costEstimateText += '* Please contact for complete pricing.';
                 } else {
-                    costEstimateText += '\n* This is an estimate only. Final quote upon confirmation.';
+                    costEstimateText += '\n* This is an estimate for the province of Ontario only. For quotes outside of Ontario, Canada, contact info@hellohope.ca.';
                 }
             }
 

@@ -84,214 +84,6 @@ document.addEventListener('DOMContentLoaded', function() {
     let versionSelectionModal = null;
     let currentProgramForSelection = null;
 
-    // Pricing data
-    const pricingData = {
-        elementary: {
-            virtual: [775, 1280, 1835, 2390],
-            inPerson: [985, 1830, 2725, 3590]
-        },
-        secondary: {
-            virtual: [875, 1650, 2405, 3180],
-            inPerson: [1185, 2220, 3335, 4420]
-        }
-    };
-
-    const HST_RATE = 0.13;
-
-    // Categorize audience for pricing
-    function categorizeAudience(version) {
-        // Remove part information for categorization
-        const baseVersion = version.replace(/\s*\(Part \d+\)$/, '');
-
-        // Elementary: K-8
-        if (baseVersion.includes('K-3') || baseVersion.includes('Gr. 4-6') ||
-            baseVersion.includes('Gr. 6-8') || baseVersion.includes('Gr. 7-8') ||
-            baseVersion === 'Elementary Faculty' || baseVersion === 'Elementary Parents/Guardians') {
-            return 'elementary';
-        }
-        // Secondary: 9-12
-        if (baseVersion.includes('Gr. 9-10') || baseVersion.includes('Gr. 11-12') ||
-            baseVersion === 'Secondary Faculty' || baseVersion === 'Secondary Parents/Guardians') {
-            return 'secondary';
-        }
-        // Custom pricing for faculty, corporate, etc.
-        return 'custom';
-    }
-
-    // Calculate cost for a single program
-    function calculateProgramCost(audience, sessions, deliveryMethod) {
-        if (audience === 'custom') {
-            return null; // Custom pricing
-        }
-
-        const prices = pricingData[audience][deliveryMethod];
-        
-        // If sessions > 4, extrapolate beyond the pricing table
-        if (sessions <= 4) {
-            return prices[sessions - 1];
-        } else {
-            // Calculate average price per additional session beyond 4
-            const baseFour = prices[3];
-            const avgIncrease = (prices[3] - prices[0]) / 3;
-            return baseFour + (avgIncrease * (sessions - 4));
-        }
-    }
-
-    // Calculate discount percentage based on selections
-    function calculateDiscount() {
-        let totalVersions = 0;
-        let totalPrograms = activeSchedule.length;
-
-        activeSchedule.forEach(item => {
-            totalVersions += item.selectedVersions.length;
-        });
-
-        // Multi-version discount (same program, multiple versions)
-        let multiVersionDiscount = 0;
-        activeSchedule.forEach(item => {
-            if (item.selectedVersions.length >= 2) {
-                // 10% discount for 2 versions, 15% for 3+, 20% for 4+
-                if (item.selectedVersions.length >= 4) {
-                    multiVersionDiscount += 20;
-                } else if (item.selectedVersions.length >= 3) {
-                    multiVersionDiscount += 15;
-                } else {
-                    multiVersionDiscount += 10;
-                }
-            }
-        });
-
-        // Multi-program discount
-        let multiProgramDiscount = 0;
-        if (totalPrograms >= 3) {
-            multiProgramDiscount = 15; // 15% off for 3+ programs
-        } else if (totalPrograms >= 2) {
-            multiProgramDiscount = 10; // 10% off for 2 programs
-        }
-
-        // Combine discounts (don't exceed 25% total)
-        const totalDiscountPercent = Math.min(multiVersionDiscount + multiProgramDiscount, 25);
-
-        return {
-            totalDiscountPercent,
-            multiVersionDiscount,
-            multiProgramDiscount,
-            totalPrograms,
-            totalVersions
-        };
-    }
-
-    // Calculate total cost estimate for schedule
-    function calculateTotalCost() {
-        console.log('=== CALCULATE TOTAL COST ===');
-        console.log('Active Schedule:', activeSchedule.map(item => ({
-            name: item.name,
-            versions: item.selectedVersions,
-            sessions: item.sessions,
-            deliveryMethod: item.deliveryMethod
-        })));
-
-        let subtotal = 0;
-        let hasCustomPricing = false;
-        let customVersions = [];
-
-        // Count total presentations by audience type and delivery method
-        const presentationCounts = {
-            elementary: { virtual: 0, inPerson: 0 },
-            secondary: { virtual: 0, inPerson: 0 }
-        };
-
-        console.log('Counting presentations...');
-        activeSchedule.forEach(item => {
-            console.log(`Processing program: ${item.name}`);
-            // Check if any versions require custom pricing
-            item.selectedVersions.forEach(version => {
-                const audience = categorizeAudience(version);
-                console.log(`  Version: ${version} -> Audience: ${audience}`);
-                if (audience === 'custom') {
-                    hasCustomPricing = true;
-                    customVersions.push(version);
-                    console.log(`  -> Custom pricing required for ${version}`);
-                } else {
-                    // Each selected version counts as 1 presentation
-                    presentationCounts[audience][item.deliveryMethod] += 1;
-                    console.log(`  -> Added 1 ${audience} ${item.deliveryMethod} presentation`);
-                }
-            });
-        });
-
-        console.log('Final presentation counts:', presentationCounts);
-
-        // Calculate cost for each audience type and delivery method
-        if (!hasCustomPricing || presentationCounts.elementary.virtual + presentationCounts.elementary.inPerson + presentationCounts.secondary.virtual + presentationCounts.secondary.inPerson > 0) {
-            console.log('Calculating costs...');
-
-            // Elementary Virtual
-            if (presentationCounts.elementary.virtual > 0) {
-                const cost = calculateProgramCost('elementary', presentationCounts.elementary.virtual, 'virtual');
-                subtotal += cost;
-                console.log(`Elementary Virtual: ${presentationCounts.elementary.virtual} presentations = $${cost}`);
-            }
-
-            // Elementary In-Person
-            if (presentationCounts.elementary.inPerson > 0) {
-                const cost = calculateProgramCost('elementary', presentationCounts.elementary.inPerson, 'inPerson');
-                subtotal += cost;
-                console.log(`Elementary In-Person: ${presentationCounts.elementary.inPerson} presentations = $${cost}`);
-            }
-
-            // Secondary Virtual
-            if (presentationCounts.secondary.virtual > 0) {
-                const cost = calculateProgramCost('secondary', presentationCounts.secondary.virtual, 'virtual');
-                subtotal += cost;
-                console.log(`Secondary Virtual: ${presentationCounts.secondary.virtual} presentations = $${cost}`);
-            }
-
-            // Secondary In-Person
-            if (presentationCounts.secondary.inPerson > 0) {
-                const cost = calculateProgramCost('secondary', presentationCounts.secondary.inPerson, 'inPerson');
-                subtotal += cost;
-                console.log(`Secondary In-Person: ${presentationCounts.secondary.inPerson} presentations = $${cost}`);
-            }
-        }
-
-        // Calculate original subtotal (sum of individual presentation prices)
-        let originalSubtotal = 0;
-        if (!hasCustomPricing || presentationCounts.elementary.virtual + presentationCounts.elementary.inPerson + presentationCounts.secondary.virtual + presentationCounts.secondary.inPerson > 0) {
-            // Calculate what it would cost without tiered pricing
-            originalSubtotal += presentationCounts.elementary.virtual * pricingData.elementary.virtual[0];
-            originalSubtotal += presentationCounts.elementary.inPerson * pricingData.elementary.inPerson[0];
-            originalSubtotal += presentationCounts.secondary.virtual * pricingData.secondary.virtual[0];
-            originalSubtotal += presentationCounts.secondary.inPerson * pricingData.secondary.inPerson[0];
-        }
-
-        // Calculate discount as the difference between original and tiered pricing
-        const discountAmount = originalSubtotal - subtotal;
-        const discountPercent = originalSubtotal > 0 ? ((discountAmount / originalSubtotal) * 100) : 0;
-
-        // Calculate HST and total
-        const hst = subtotal * HST_RATE;
-        const total = subtotal + hst;
-
-        console.log(`Original Subtotal: $${originalSubtotal.toFixed(2)}`);
-        console.log(`Discount (${discountPercent.toFixed(1)}%): -$${discountAmount.toFixed(2)}`);
-        console.log(`Subtotal: $${subtotal.toFixed(2)}`);
-        console.log(`HST (${(HST_RATE * 100).toFixed(0)}%): $${hst.toFixed(2)}`);
-        console.log(`Total: $${total.toFixed(2)}`);
-        console.log('Custom pricing required:', hasCustomPricing, customVersions);
-        console.log('=== END CALCULATION ===\n');
-
-        return {
-            subtotal: subtotal,
-            originalSubtotal: originalSubtotal,
-            hst,
-            total,
-            hasCustomPricing,
-            customVersions,
-            discountAmount: discountAmount
-        };
-    }
-
     // Initialize
     init();
 
@@ -437,7 +229,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (program.id === 'just-here') {
             excludedVersions = ['Camps', 'Teams'];
             specialNote = {
-                text: 'For Non-Profit, Teams, Camps, and Special Groups pricing contact us',
+                text: 'For Non-Profit, Teams, Camps, and Special Groups, please contact us',
                 buttonText: 'Contact Us',
                 buttonLink: '/contact'
             };
@@ -447,7 +239,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (program.id === 'reconnect') {
             excludedVersions = ['Administration', 'Special Teams'];
             specialNote = {
-                text: 'For Principal/Vice-Principal conferences, Senior Administrators, Management, Teams, etc. please contact us for pricing',
+                text: 'For Principal/Vice-Principal conferences, Senior Administrators, Management, Teams, etc. please contact us',
                 buttonText: 'Contact Us',
                 buttonLink: '/contact'
             };
@@ -487,7 +279,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const contactNote = document.createElement('div');
             contactNote.className = 'contact-note';
             contactNote.innerHTML = `
-                <p>For Sr. Admin, Non-Profit, Corporate, and Teams pricing, contact us</p>
+                <p>For Sr. Admin, Non-Profit, Corporate, and Teams, please contact us</p>
                 <a href="/contact" class="btn-contact-pricing">
                     <svg viewBox="0 0 24 24" fill="currentColor">
                         <path d="M20,8L12,13L4,8V6L12,11L20,6M20,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V6C22,4.89 21.1,4 20,4Z"/>
@@ -664,7 +456,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         updateScheduleDisplay();
         updateProgramCards();
-        updateCostEstimate();
+        updateScheduleNotes();
 
         // Track event
         if (typeof gtag !== 'undefined') {
@@ -688,7 +480,7 @@ document.addEventListener('DOMContentLoaded', function() {
         activeSchedule = activeSchedule.filter(item => item.id !== programId);
         updateScheduleDisplay();
         updateProgramCards();
-        updateCostEstimate();
+        updateScheduleNotes();
     }
 
     // Update schedule display
@@ -740,7 +532,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     const item = activeSchedule.find(i => i.id === programId);
                     if (item) {
                         item.deliveryMethod = this.value;
-                        updateCostEstimate();
                     }
                 });
             });
@@ -833,107 +624,17 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 
-    // Update cost estimate display
-    function updateCostEstimate() {
-        // Find or create cost estimate container
-        let costContainer = document.getElementById('costEstimate');
-        
-        if (activeSchedule.length === 0) {
-            if (costContainer) {
-                costContainer.remove();
-            }
-            return;
-        }
+    // Update schedule notes display
+    function updateScheduleNotes() {
+        const parentGuardianNote = document.getElementById('parentGuardianNote');
+        if (!parentGuardianNote) return;
 
-        const costData = calculateTotalCost();
-
-        // Check if any parent/guardian versions are selected
+        // Show the parent/guardian note only when one of those versions is selected
         const hasParentGuardianVersions = activeSchedule.some(item =>
             item.selectedVersions.some(version => version.includes('Parents/Guardians'))
         );
 
-        // Create cost estimate HTML
-        const costHTML = `
-            <div class="cost-estimate-card" id="costEstimate">
-                <div class="cost-header">
-                    <svg viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M7,15H9C9,16.08 10.37,17 12,17C13.63,17 15,16.08 15,15C15,13.9 13.96,13.5 11.76,12.97C9.64,12.44 7,11.78 7,9C7,7.21 8.47,5.69 10.5,5.18V3H13.5V5.18C15.53,5.69 17,7.21 17,9H15C15,7.92 13.63,7 12,7C10.37,7 9,7.92 9,9C9,10.1 10.04,10.5 12.24,11.03C14.36,11.56 17,12.22 17,15C17,16.79 15.53,18.31 13.5,18.82V21H10.5V18.82C8.47,18.31 7,16.79 7,15Z"/>
-                    </svg>
-                    <h3>Estimated Cost</h3>
-                </div>
-                ${costData.hasCustomPricing && costData.subtotal === 0 ? `
-                    <div class="cost-custom-only">
-                        <svg viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"/>
-                        </svg>
-                        <p><strong>Custom Pricing Required</strong></p>
-                        <p class="cost-custom-note">For ${costData.customVersions.join(', ')}, please contact <a href="mailto:aubrey@hellohope.ca">aubrey@hellohope.ca</a> for pricing.</p>
-                    </div>
-                ` : `
-                    <div class="cost-breakdown">
-                        <div class="cost-row">
-                            <span class="cost-label">Original Subtotal:</span>
-                            <span class="cost-value">$${costData.originalSubtotal.toFixed(2)}</span>
-                        </div>
-                        ${costData.discountAmount > 0 ? `
-                            <div class="cost-row">
-                                <span class="cost-label">Discount (${((costData.discountAmount / costData.originalSubtotal) * 100).toFixed(1)}%):</span>
-                                <span class="cost-value">-$${costData.discountAmount.toFixed(2)}</span>
-                            </div>
-                        ` : ''}
-                        <div class="cost-row">
-                            <span class="cost-label">Subtotal:</span>
-                            <span class="cost-value">$${costData.subtotal.toFixed(2)}</span>
-                        </div>
-                        <div class="cost-row">
-                            <span class="cost-label">HST (13%):</span>
-                            <span class="cost-value">$${costData.hst.toFixed(2)}</span>
-                        </div>
-                        <div class="cost-divider"></div>
-                        <div class="cost-row cost-total">
-                            <span class="cost-label">Total:</span>
-                            <span class="cost-value">$${costData.total.toFixed(2)}</span>
-                        </div>
-                    </div>
-                    ${costData.hasCustomPricing ? `
-                        <div class="cost-note cost-custom">
-                            <svg viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"/>
-                            </svg>
-                            <p>Additional cost for ${costData.customVersions.join(', ')}. Please contact <a href="mailto:aubrey@hellohope.ca">aubrey@hellohope.ca</a> for pricing.</p>
-                        </div>
-                    ` : ''}
-                    <div class="cost-note">
-                        <svg viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"/>
-                        </svg>
-                        <p>This is an estimate for the province of Ontario only. For quotes outside of Ontario, Canada, contact <a href="mailto:info@hellohope.ca">info@hellohope.ca</a>.</p>
-                    </div>
-                    <div class="cost-note">
-                        <svg viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"/>
-                        </svg>
-                        <p>Travel expenses for programs taking place more than 180 km outside of the Greater Toronto Area will be an additional cost.</p>
-                    </div>
-                    ${hasParentGuardianVersions ? `
-                        <div class="cost-note">
-                            <svg viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"/>
-                            </svg>
-                            <p>Contact Aubrey for a multiple school, or family of schools, parent/guardian option.</p>
-                        </div>
-                    ` : ''}
-                `}
-            </div>
-        `;
-
-        // Insert or update cost estimate
-        const scheduleContent = document.getElementById('scheduleContent');
-        if (costContainer) {
-            costContainer.outerHTML = costHTML;
-        } else {
-            scheduleContent.insertAdjacentHTML('afterend', costHTML);
-        }
+        parentGuardianNote.hidden = !hasParentGuardianVersions;
     }
 
     // Clear schedule
@@ -942,7 +643,7 @@ document.addEventListener('DOMContentLoaded', function() {
             activeSchedule = [];
         updateScheduleDisplay();
         updateProgramCards();
-        updateCostEstimate();
+        updateScheduleNotes();
         }
     }
 
@@ -1049,24 +750,6 @@ ${index + 1}. ${program.name}
                 `.trim();
             }).join('\n\n');
 
-            // Calculate cost estimate for email
-            const costData = calculateTotalCost();
-            let costEstimateText = '\n\nESTIMATED COST:\n';
-            if (costData.hasCustomPricing && costData.subtotal === 0) {
-                costEstimateText += 'Custom pricing required for all programs.\n';
-                costEstimateText += `Please contact for pricing on: ${costData.customVersions.join(', ')}`;
-            } else {
-                costEstimateText += `Subtotal: $${costData.subtotal.toFixed(2)}\n`;
-                costEstimateText += `HST (13%): $${costData.hst.toFixed(2)}\n`;
-                costEstimateText += `Total: $${costData.total.toFixed(2)}\n`;
-                if (costData.hasCustomPricing) {
-                    costEstimateText += `\n* Additional cost required for: ${costData.customVersions.join(', ')}\n`;
-                    costEstimateText += '* Please contact for complete pricing.';
-                } else {
-                    costEstimateText += '\n* This is an estimate for the province of Ontario only. For quotes outside of Ontario, Canada, contact info@hellohope.ca.';
-                }
-            }
-
             // Use dedicated schedule template if available, fallback to regular template
             const scheduleTemplateId = config.emailjs.scheduleTemplateId || config.emailjs.templateId;
 
@@ -1080,9 +763,9 @@ ${index + 1}. ${program.name}
                     phone: data.phone || 'Not provided',
                     organization: data.organization,
                     preferred_dates: data.dates || 'Not specified',
-                    schedule_details: scheduleDetails + costEstimateText,
+                    schedule_details: scheduleDetails,
                     additional_notes: data.notes || 'None provided',
-                    to_email: 'aubrey@hellohope.ca'
+                    to_email: 'info@hellohope.ca'
                 }
             );
 

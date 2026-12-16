@@ -1429,7 +1429,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     num_sessions: data.sessions || 'Not specified',
                     school_info: data.school_info || 'Not provided',
                     message: data.message,
-                    to_email: 'aubrey@hellohope.ca'
+                    to_email: 'info@hellohope.ca'
                 };
 
                 // Send email using EmailJS with dynamic configuration

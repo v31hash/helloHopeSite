@@ -65,7 +65,7 @@ const SMTP_CONFIG = {
   password: Deno.env.get("SMTP_PASSWORD") || "",
 };
 
-const RECIPIENT_EMAIL = "aubrey@hellohope.ca";
+const RECIPIENT_EMAIL = "info@hellohope.ca";
 
 // Admin configuration
 const ADMIN_CONFIG = {
